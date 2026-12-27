@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="hi-Latn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Student QR ID Demo</title>
+<meta name="claude:search" content="A demo of student ID cards with QR codes. Scanning a card's QR code opens that student's ID page. Uses made-up students.">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#eef2f8;--ink:#101c38}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1526;--ink:#e8eefc;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0e1526;--ink:#e8eefc;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:20px;text-align:center}
+#list{display:flex;flex-wrap:wrap;gap:20px;justify-content:center}
+.card{width:270px;background:#fff;color:#101c38;border:1px solid #b9c4da;border-radius:14px;overflow:hidden;padding-bottom:14px}
+.top{background:#14306b;color:#fff;padding:12px;border-bottom:5px solid #e8b63c;font-weight:700}
+.pic{width:96px;height:112px;margin:14px auto 6px;border:3px solid #14306b;border-radius:8px;display:grid;place-items:center;font-size:2.6rem;font-weight:700;color:#14306b;background:#dfe7f7}
+h3{margin:4px}
+.card p{margin:2px}
+.qr{width:120px;margin:10px auto 0;padding:8px;background:#fff}
+.qr img,.qr canvas{width:100%!important;height:auto!important}
+a{color:inherit}
+</style>
+</head>
+<body>
+<main>
+<h2 id="head"></h2>
+<div id="list"></div>
+<p id="foot"></p>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const SCHOOL="Demo Public School";
+const students={
+ "k7p2x9":{name:"Aarav Demo",cls:"8 A",roll:"12"},
+ "m4q8z1":{name:"Diya Demo",cls:"9 B",roll:"07"},
+ "t6r3w5":{name:"Kabir Demo",cls:"10 C",roll:"21"},
+ "h9v2n4":{name:"Meera Demo",cls:"7 A",roll:"03"}
+};
+const ARTIFACT_URL="https://claude.ai/artifact/8yyidgKvhNgxBeF8YW5ZNW";
+const own=location.protocol.startsWith('http')&&/github\.io$/.test(location.hostname);
+const base=own?location.origin+location.pathname:ARTIFACT_URL;
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
+function card(id,s,withQR){
+  const c=el('div','','card');
+  c.append(el('div',SCHOOL,'top'),el('div',s.name[0],'pic'),el('h3',s.name),el('p','Class '+s.cls+', Roll '+s.roll),el('p','Demo card'));
+  if(withQR){
+    const q=el('div','','qr'); c.append(q);
+    new QRCode(q,{text:base+'#'+id,width:360,height:360,correctLevel:QRCode.CorrectLevel.M});
+    const a=el('a','ID page dekhiye'); a.href='#'+id; c.append(a);
+  }
+  return c;
+}
+function show(){
+  const id=location.hash.slice(1), list=document.getElementById('list'), foot=document.getElementById('foot');
+  list.textContent=''; foot.textContent='';
+  const s=Object.hasOwn(students,id)?students[id]:null;
+  document.getElementById('head').textContent=s?'Student ki ID':id?'ID nahi mili':'Student ID cards (QR scan karke dekhiye)';
+  if(s) list.append(card(id,s,false));
+  else if(!id) for(const k in students) list.append(card(k,students[k],true));
+  if(id){const a=el('a','Saare demo cards');a.href='#';foot.append(a)}
+}
+addEventListener('hashchange',show); show();
+</script>
+</body>
+</html>
