@@ -37,6 +37,25 @@ a{color:inherit}
 .call{display:block;background:#0b66b2;color:#fff;text-align:center;padding:12px;margin-top:10px;border-radius:8px;text-decoration:none}
 .site footer{background:#111;color:#fff;text-align:center;padding:14px}
 </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=Playfair+Display:wght@700&display=swap">
+<style>
+body.idview{background:#090e24;color:#f5f1e6;font-family:'Plus Jakarta Sans',sans-serif}
+.idview main{max-width:430px;padding:0 0 28px}
+.idview #head,.idview #foot{display:none}
+.site{width:100%;background:none;color:inherit;border-radius:0;text-align:center}
+.hero{background:linear-gradient(160deg,#0b1440,#23357f);color:#fff;padding:24px 20px 76px;border-bottom:4px solid #d9ab4a;font-size:19px;font-weight:800}
+.hero small{display:block;font-size:12px;color:#f0d18c;margin-top:4px;font-weight:400}
+.box{margin:16px 20px 0;background:#121938;border:1px solid #5d4d2a;border-radius:22px;padding:18px 20px}
+.first{margin-top:-56px;border-color:#8a6f35;background:linear-gradient(170deg,#1b2450,#121938)}
+.face{width:128px;height:128px;margin:6px auto 0;border-radius:50%;border:3px solid #d9ab4a;outline:1px solid #d9ab4a;outline-offset:6px;background:#232d5c;display:grid;place-items:center;font:700 48px 'Playfair Display',serif}
+.box h1{font:700 23px 'Playfair Display',serif;margin:18px 0 2px}
+.box h2{font-size:14px;color:#e9c77b;border:0;margin:0 0 10px;text-align:left}
+.badge{display:inline-block;margin:12px 0 6px;background:#12382a;border:1px solid #3f8f68;color:#a9ecc8;border-radius:99px;padding:7px 16px;font-size:13px;font-weight:600}
+.row{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-top:1px solid #2c3560;font-size:14px;text-align:right}
+.row span{color:#aeb6d6}
+.box p{font-size:14px;line-height:1.6;color:#d5d9ec;text-align:left;margin:0 0 8px}
+.callbtn{display:block;margin:18px 20px 0;padding:16px;border-radius:99px;background:linear-gradient(135deg,#f3d995,#c4933a);color:#131a3a;font-weight:800;text-decoration:none}
+</style>
 </head>
 <body>
 <main>
@@ -74,18 +93,29 @@ function card(id,s,withQR){
   c.append(el('div','School Contact: 8840510565, 8948388706','foot'));
   return c;
 }
+// School ki jaankari yahan bharein. Khaali chhodi line page par nahi dikhegi.
+const INFO={principal:"",address:"Udaimau, Barabanki-225403",phone:"8840510565",email:"",about:""};
 function page(s){
-  const w=el('div','','site'), h=el('header'), m=el('section'), dl=el('dl');
-  h.append(el('h1',SCHOOL),el('div','Udaimau, Barabanki-225403'));
-  for(const [k,v] of [['Name',s.name],['Class',s.cls],['Roll',s.roll],['Session','2026-27']]) dl.append(el('dt',k),el('dd',v));
-  m.append(el('h2','Student ki jaankari'),dl,el('h2','School se sampark karein'));
-  for(const n of ['8840510565','8948388706']){const a=el('a','Call '+n,'call');a.href='tel:'+n;m.append(a)}
-  w.append(h,m,el('footer',SCHOOL));
+  const w=el('div','','site'), hero=el('div',SCHOOL,'hero'); hero.append(el('small','Official Student Identity'));
+  const row=(box,k,v)=>{if(!v)return;const r=el('div','','row');r.append(el('span',k),el('strong',v));box.append(r)};
+  const box=title=>{const b=el('div','','box');if(title)b.append(el('h2',title));return b};
+  const top=box(); top.classList.add('first');
+  top.append(el('div',s.name[0],'face'),el('h1',s.name),el('div','Roll No: '+s.roll),el('div','✓ Verified Student','badge'));
+  row(top,'Class',s.cls); row(top,'Valid Till','31 Mar 2027');
+  const school=box('School Details');
+  row(school,'Principal',INFO.principal); row(school,'Address',INFO.address); row(school,'Phone',INFO.phone); row(school,'Email',INFO.email);
+  w.append(hero,top,school);
+  if(INFO.about){const a=box('About School');a.append(el('p',INFO.about));w.append(a)}
+  const card=box('About This Card');
+  card.append(el('p','Ye card sirf is school ke student ki pehchaan ke liye hai. Ise kisi aur ko dena mana hai.'),el('p','Card kahin mile to school office mein jama karein.'));
+  const call=el('a','Call School','callbtn'); call.href='tel:'+INFO.phone;
+  w.append(card,call);
   return w;
 }
 function show(){
   const id=location.hash.slice(1), list=document.getElementById('list'), foot=document.getElementById('foot');
   list.textContent=''; foot.textContent='';
+  document.body.classList.toggle('idview',Object.hasOwn(students,id));
   const s=Object.hasOwn(students,id)?students[id]:null;
   document.getElementById('head').textContent=s?'':id?'ID nahi mili':'Student ID cards (QR scan karke dekhiye)';
   if(s) list.append(page(s));
