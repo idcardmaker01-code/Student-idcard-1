@@ -70,7 +70,6 @@ function card(id,s,withQR){
   if(withQR){
     const q=el('div','','qr'); c.append(q);
     new QRCode(q,{text:base+'#'+id,width:360,height:360,correctLevel:QRCode.CorrectLevel.M});
-    const a=el('a','ID page dekhiye'); a.href='#'+id; c.append(a);
   }
   c.append(el('div','School Contact: 8840510565, 8948388706','foot'));
   return c;
@@ -91,7 +90,6 @@ function show(){
   document.getElementById('head').textContent=s?'':id?'ID nahi mili':'Student ID cards (QR scan karke dekhiye)';
   if(s) list.append(page(s));
   else if(!id) for(const k in students) list.append(card(k,students[k],true));
-  if(id){const a=el('a','Saare demo cards');a.href='#';foot.append(a)}
 }
 addEventListener('hashchange',show); show();
 </script>
