@@ -20,6 +20,22 @@ h3{margin:4px}
 .qr{width:120px;margin:10px auto 0;padding:8px;background:#fff}
 .qr img,.qr canvas{width:100%!important;height:auto!important}
 a{color:inherit}
+.site{width:100%}
+.card{width:300px;border-radius:12px}
+.top{background:#0b66b2;border-bottom:8px solid #111;border-radius:0 0 50% 50%/0 0 28px 28px;padding:12px 8px 22px}
+.top b{display:block;color:#e8121d;font-size:21px;line-height:1.15;-webkit-text-stroke:4px #fff;paint-order:stroke fill}
+.top span{font-size:14px}
+.card h3{color:#1438e0;font-size:22px;margin-top:14px}
+.foot{background:#0b66b2;color:#fff;font-size:13px;padding:10px;margin:12px 0 -14px}
+.site{text-align:left;background:#fff;color:#101c38;border-radius:12px;overflow:hidden}
+.site header{background:#0b66b2;color:#fff;padding:24px 18px;text-align:center;border-bottom:6px solid #e8121d}
+.site header h1{margin:0;font-size:1.5rem}
+.site section{padding:8px 18px 18px}
+.site h2{color:#0b66b2;border-bottom:2px solid #0b66b2;padding-bottom:4px}
+.site dl{display:grid;grid-template-columns:90px 1fr;gap:10px;font-size:1.15rem}
+.site dt{font-weight:700}.site dd{margin:0}
+.call{display:block;background:#0b66b2;color:#fff;text-align:center;padding:12px;margin-top:10px;border-radius:8px;text-decoration:none}
+.site footer{background:#111;color:#fff;text-align:center;padding:14px}
 </style>
 </head>
 <body>
@@ -30,12 +46,9 @@ a{color:inherit}
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-const SCHOOL="Demo Public School";
+const SCHOOL="KHANSA HAJI TUFAIL AHMAD INTER COLLEGE";
 const students={
- "k7p2x9":{name:"Aarav Demo",cls:"8 A",roll:"12"},
- "m4q8z1":{name:"Diya Demo",cls:"9 B",roll:"07"},
- "t6r3w5":{name:"Kabir Demo",cls:"10 C",roll:"21"},
- "h9v2n4":{name:"Meera Demo",cls:"7 A",roll:"03"}
+ "s101k7":{name:"Aman Kumar",cls:"K.G.",roll:"101"}
 };
 const ARTIFACT_URL="https://claude.ai/artifact/8yyidgKvhNgxBeF8YW5ZNW";
 const own=location.protocol.startsWith('http')&&/github\.io$/.test(location.hostname);
@@ -43,20 +56,31 @@ const base=own?location.origin+location.pathname:ARTIFACT_URL;
 const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e};
 function card(id,s,withQR){
   const c=el('div','','card');
-  c.append(el('div',SCHOOL,'top'),el('div',s.name[0],'pic'),el('h3',s.name),el('p','Class '+s.cls+', Roll '+s.roll),el('p','Demo card'));
+  const top=el('div','','top'); top.append(el('b',SCHOOL),el('span','Udaimau, Barabanki-225403'));
+  c.append(top,el('p','IDENTITY CARD, SESS 2026-27'),el('h3',s.name),el('p','Class: '+s.cls),el('p','Roll: '+s.roll));
   if(withQR){
     const q=el('div','','qr'); c.append(q);
     new QRCode(q,{text:base+'#'+id,width:360,height:360,correctLevel:QRCode.CorrectLevel.M});
     const a=el('a','ID page dekhiye'); a.href='#'+id; c.append(a);
   }
+  c.append(el('div','School Contact: 8840510565, 8948388706','foot'));
   return c;
+}
+function page(s){
+  const w=el('div','','site'), h=el('header'), m=el('section'), dl=el('dl');
+  h.append(el('h1',SCHOOL),el('div','Udaimau, Barabanki-225403'));
+  for(const [k,v] of [['Name',s.name],['Class',s.cls],['Roll',s.roll],['Session','2026-27']]) dl.append(el('dt',k),el('dd',v));
+  m.append(el('h2','Student ki jaankari'),dl,el('h2','School se sampark karein'));
+  for(const n of ['8840510565','8948388706']){const a=el('a','Call '+n,'call');a.href='tel:'+n;m.append(a)}
+  w.append(h,m,el('footer',SCHOOL));
+  return w;
 }
 function show(){
   const id=location.hash.slice(1), list=document.getElementById('list'), foot=document.getElementById('foot');
   list.textContent=''; foot.textContent='';
   const s=Object.hasOwn(students,id)?students[id]:null;
-  document.getElementById('head').textContent=s?'Student ki ID':id?'ID nahi mili':'Student ID cards (QR scan karke dekhiye)';
-  if(s) list.append(card(id,s,false));
+  document.getElementById('head').textContent=s?'':id?'ID nahi mili':'Student ID cards (QR scan karke dekhiye)';
+  if(s) list.append(page(s));
   else if(!id) for(const k in students) list.append(card(k,students[k],true));
   if(id){const a=el('a','Saare demo cards');a.href='#';foot.append(a)}
 }
